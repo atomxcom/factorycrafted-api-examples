@@ -1,0 +1,7 @@
+{
+  "name": "factorycrafted-api-examples",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": { "example": "node example.mjs", "webhook": "node webhook-receiver.mjs" }
+}

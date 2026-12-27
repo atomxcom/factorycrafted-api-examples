@@ -1,0 +1,85 @@
+openapi: 3.0.3
+info:
+  title: Factory Crafted Task Board API
+  version: "1.0"
+  description: |
+    Manage tasks of your Factory Crafted boards from your own product. Enterprise plan.
+    Create a key at https://www.factorycrafted.com/integrations (a key can be limited to one board).
+servers:
+  - url: https://api.factorycrafted.com/api/v1
+security:
+  - ApiKey: []
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    TaskInput:
+      type: object
+      properties:
+        title: { type: string, maxLength: 300 }
+        description: { type: string, maxLength: 10000 }
+        status: { type: string, description: "no_status, backlog, in_progress, review, done, or the key/name of a custom column" }
+        priority: { type: string, enum: [low, medium, high] }
+        task_type: { type: string, enum: [development, marketing, legal, risk, budget, product, release, other] }
+        due_date: { type: string, format: date }
+        assignee_name: { type: string }
+        labels: { type: array, items: { type: string }, maxItems: 8 }
+        checklist: { type: array, items: { type: object, properties: { t: { type: string }, d: { type: boolean } } } }
+        external_source: { type: string, description: "Your system name, e.g. github. Together with external_id it makes imports idempotent." }
+        external_id: { type: string }
+    Task:
+      allOf:
+        - $ref: "#/components/schemas/TaskInput"
+        - type: object
+          properties:
+            id: { type: integer }
+            execution_id: { type: integer, description: "Board id. Negative for standalone boards." }
+paths:
+  /boards:
+    get:
+      summary: Boards the key can access
+      responses: { "200": { description: OK } }
+  /boards/{boardId}/tasks:
+    parameters:
+      - { name: boardId, in: path, required: true, schema: { type: integer } }
+    get:
+      summary: List tasks (optionally filter by external_id and external_source)
+      parameters:
+        - { name: external_id, in: query, schema: { type: string } }
+        - { name: external_source, in: query, schema: { type: string } }
+      responses: { "200": { description: "{ tasks: Task[], members: [] }" } }
+    post:
+      summary: Create a task
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/TaskInput" } } }
+      responses: { "200": { description: Created task } }
+  /boards/{boardId}/import:
+    parameters:
+      - { name: boardId, in: path, required: true, schema: { type: integer } }
+    post:
+      summary: Bulk import, up to 300 rows per request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rows: { type: array, maxItems: 300, items: { $ref: "#/components/schemas/TaskInput" } }
+      responses: { "200": { description: "{ created, updated, skipped, errors }" } }
+  /tasks/{taskId}:
+    parameters:
+      - { name: taskId, in: path, required: true, schema: { type: integer } }
+    patch:
+      summary: Update a task (send only the fields to change)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/TaskInput" } } }
+      responses: { "200": { description: Updated task } }
+    delete:
+      summary: Delete a task
+      responses: { "200": { description: "{ ok: true }" } }
