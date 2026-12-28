@@ -19,17 +19,22 @@ Ready-to-run examples for the [Factory Crafted](https://www.factorycrafted.com) 
 ## Quick start
 
 1. Create an API key on the [Integrations](https://www.factorycrafted.com/integrations) page. A key can have access to all boards or to a single board.
+   The examples create and change a task, so run them on a **test board**: webhooks of that board will fire.
 2. Copy `.env.example` to `.env` (or export the variables) and set `FC_API_KEY`.
 
 ```bash
 # Python
 cd python && pip install -r requirements.txt
 export FC_API_KEY=sk-your-key
+python example.py        # prints your boards, pick a TEST board id
+export FC_BOARD_ID=-9     # id of a test board from the list
 python example.py
 
 # Node 18+
 cd node
 export FC_API_KEY=sk-your-key
+node example.mjs         # prints your boards, pick a TEST board id
+export FC_BOARD_ID=-9
 node example.mjs
 ```
 
