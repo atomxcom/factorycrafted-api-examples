@@ -1,0 +1,223 @@
+{
+  "info": {
+    "name": "Factory Crafted API",
+    "description": "Board API of Factory Crafted (Enterprise). Create an API key in Integrations, put it into the apiKey variable, and set boardId (the id from List boards).\nhttps://www.factorycrafted.com/api-endpoint",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.factorycrafted.com"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    },
+    {
+      "key": "boardId",
+      "value": ""
+    },
+    {
+      "key": "taskId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "List boards",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/boards",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "boards"
+          ]
+        },
+        "description": "Boards the key can access. A key limited to one board returns only that board."
+      }
+    },
+    {
+      "name": "List tasks of a board",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/boards/{{boardId}}/tasks?",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "boards",
+            "{{boardId}}",
+            "tasks"
+          ],
+          "query": [
+            {
+              "key": "external_source",
+              "value": "myapp",
+              "disabled": true
+            },
+            {
+              "key": "external_id",
+              "value": "ISSUE-123",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Optional filters: external_source + external_id find a task created from your own system."
+      }
+    },
+    {
+      "name": "Create or update a task",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/boards/{{boardId}}/tasks",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "boards",
+            "{{boardId}}",
+            "tasks"
+          ]
+        },
+        "description": "The same external_source + external_id pair updates the existing task instead of creating a copy. status is a column name, a column key, or backlog / in_progress / review / done.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Fix login redirect\",\n  \"description\": \"Found in QA\",\n  \"status\": \"Backlog\",\n  \"task_type\": \"development\",\n  \"priority\": \"high\",\n  \"due_date\": \"2026-12-31\",\n  \"external_source\": \"myapp\",\n  \"external_id\": \"ISSUE-123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Update a task",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tasks",
+            "{{taskId}}"
+          ]
+        },
+        "description": "Send only the fields to change.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"done\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Import tasks (up to 300 rows)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/boards/{{boardId}}/import",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "boards",
+            "{{boardId}}",
+            "import"
+          ]
+        },
+        "description": "Up to 300 rows per request; rows with a known external_id are updated.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rows\": [\n    {\n      \"title\": \"Task A\",\n      \"status\": \"Backlog\",\n      \"priority\": \"medium\",\n      \"external_id\": \"A-1\"\n    },\n    {\n      \"title\": \"Task B\",\n      \"status\": \"Review\",\n      \"due_date\": \"2026-12-30\",\n      \"external_id\": \"B-1\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Delete a task",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tasks",
+            "{{taskId}}"
+          ]
+        },
+        "description": ""
+      }
+    }
+  ]
+}
