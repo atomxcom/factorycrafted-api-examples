@@ -76,3 +76,14 @@ Tests for the verification code: `cd python && pytest` and `cd node && node test
 ## License
 
 MIT. Questions: <https://t.me/thecraft_dev>
+
+## Postman
+
+Import [`postman/factorycrafted.postman_collection.json`](postman/factorycrafted.postman_collection.json) into Postman (**Import → File**).
+
+1. Open the collection → **Variables**.
+2. Paste your API key into `apiKey` (create it in **Integrations** on factorycrafted.com).
+3. Run **List boards**, copy the `id` of your board into `boardId`.
+4. Run the other requests: list tasks, create or update a task, update, import, delete.
+
+`baseUrl` is already set to `https://api.factorycrafted.com`. Keep your key in the *current value* column so it is not synced or shared.
